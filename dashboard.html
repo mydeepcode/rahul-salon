@@ -257,7 +257,7 @@ let cfg={};try{cfg=JSON.parse(localStorage.getItem(CKEY)||"{}")}catch(e){}
 
 function normDate(v){v=String(v||"").trim();const m=v.match(/^(\d{4}-\d{2}-\d{2})/);if(m)return m[1];const d=new Date(v);return isNaN(d)?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function normTime(v){v=String(v||"").trim();
-  if(/^1899-/.test(v)){const d=new Date(v);if(!isNaN(d)){let h=d.getUTCHours(),m=d.getUTCMinutes();h=(h+6)%24;const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap}}
+  if(/^1899-/.test(v)){const d=new Date(v);if(!isNaN(d)){let mins=((d.getUTCHours()*60+d.getUTCMinutes())+330)%1440;mins=Math.round(mins/30)*30;const h=Math.floor(mins/60)%24,ap=h>=12?"PM":"AM",h12=h%12||12;return h12+":"+String(mins%60).padStart(2,"0")+" "+ap}}
   const mm=v.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);if(mm)return mm[1]+":"+mm[2]+" "+mm[3].toUpperCase();
   const h24=v.match(/^(\d{1,2}):(\d{2})$/);if(h24){let h=+h24[1];const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+h24[2]+" "+ap}
   return v}

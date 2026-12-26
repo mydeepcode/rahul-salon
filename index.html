@@ -300,8 +300,8 @@ function renderSlots(){const box=$("slots");box.innerHTML="";if(!S.day)return;
 /* --- slot busy: same slot double booking block --- */
 const BUSY={};
 function dkeyOf(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")}
-function dkey(v){v=String(v||"").trim();const m=v.match(/^(\d{4}-\d{2}-\d{2})/);if(m)return m[1];const d=new Date(v);return isNaN(d)?"":dkeyOf(d)}
-function tmin(v){v=String(v||"").trim().toUpperCase().replace(/\s+/g," ");const m=v.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);if(!m)return -1;let h=+m[1]%12;if(m[3]==="PM")h+=12;return h*60+ +m[2]}
+function dkey(v){v=String(v||"").trim();const m=v.match(/^(\d{4}-\d{2}-\d{2})/);if(m)return m[1];const d=new Date(v);if(isNaN(d))return"";const om=v.match(/GMT([+-])(\d{2})(\d{2})/)||v.match(/([+-])(\d{2}):?(\d{2})/);if(om){const s=om[1]==="-"?-1:1;const sh=new Date(d.getTime()+s*((+om[2])*60+ +om[3])*60000);return sh.getUTCFullYear()+"-"+String(sh.getUTCMonth()+1).padStart(2,"0")+"-"+String(sh.getUTCDate()).padStart(2,"0")}return dkeyOf(d)}
+function tmin(v){v=String(v||"").trim().toUpperCase().replace(/\s+/g," ");const m=v.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);if(m){let h=+m[1]%12;if(m[3]==="PM")h+=12;return h*60+ +m[2]}if(v.indexOf("T")>-1||v.indexOf("GMT")>-1){const d=new Date(v);if(!isNaN(d)){let mins=(d.getUTCHours()*60+d.getUTCMinutes()+330)%1440;mins=Math.round(mins/30)*30;return mins%1440}}return -1}
 function loadBusy(){if(!CONFIG.syncUrl||window.self!==window.top)return;
   fetch(CONFIG.syncUrl+"?salon="+encodeURIComponent(CONFIG.salonId)).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;
     const mm={};(j.bookings||[]).forEach(r=>{if(String(r.status||"new").trim().toLowerCase()==="cancel")return;const d=dkey(r.date),mn=tmin(r.time);if(!d||mn<0)return;(mm[d]=mm[d]||new Set()).add(mn)});
