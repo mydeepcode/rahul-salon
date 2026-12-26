@@ -76,6 +76,14 @@ header{position:relative}
 #themeBtn,.themeBtnAbs{position:absolute;top:12px;right:14px;width:42px;height:42px;border-radius:12px;background:var(--card);color:var(--muted);border:1.5px solid var(--line);font-size:19px;cursor:pointer;z-index:61}
 body.light{--bg:#f4f5f7;--card:#ffffff;--line:#dfe3ea;--text:#16181d;--muted:#5f6773;--hdr1:#ffffff;--hdr2:#eef0f4;--sel:#fff2c7;--barbg:#fffffff2}
 body.light button:disabled{background:#e5e7eb;color:#9aa1ab}
+@media(max-width:560px){
+header{flex-wrap:wrap;row-gap:8px}
+#themeBtn{position:static;width:40px;height:40px;font-size:18px;flex:0 0 auto}
+h1{font-size:20px}
+.tag{font-size:13px}
+section{padding:14px}
+table{font-size:14px}
+}
 </style>
 </head>
 <body>
