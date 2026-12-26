@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Salon Booking</title>
+<script>
+/* ===================== EDIT ONLY THIS PART ===================== */
+const CONFIG = {
+  "salonName": "Rahul Hair Studio",
+  "tagline": "Men's salon · Sector 14",
+  "whatsapp": "910000000000",
+  "syncUrl": "https://script.google.com/macros/s/AKfycbyTnmFvffVYvBHRkKlbzxS2CLtNnQDFTGyUL808tvDfo9H1YjWy6avTe3zDH7lJSaPHqw/exec",
+  "salonId": "rahul",
+  "openTime": "10:00",
+  "closeTime": "21:00",
+  "slotMinutes": 30,
+  "closedDay": "Tuesday",
+  "services": [
+    {
+      "name": "Haircut",
+      "price": 150
+    },
+    {
+      "name": "Beard trim",
+      "price": 80
+    },
+    {
+      "name": "Shave",
+      "price": 70
+    },
+    {
+      "name": "Hair + Beard",
+      "price": 200
+    },
+    {
+      "name": "Head massage",
+      "price": 120
+    },
+    {
+      "name": "Hair colour",
+      "price": 350
+    }
+  ],
+  "barbers": [
+    "Sonu",
+    "Imran",
+    "Vikas"
+  ]
+};
+/* =============================================================== */
+</script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262a33;--text:#f3f4f6;--muted:#9ca3af;--acc:#f5b301;--hdr1:#1f2430;--hdr2:#0f1115;--sel:#2a2410;--barbg:var(--barbg)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:110px}
+header{padding:28px 18px 18px;background:linear-gradient(160deg,var(--hdr1),var(--hdr2))}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--acc);color:#111;display:grid;place-items:center;font-size:26px;font-weight:800;margin-bottom:12px}
+h1{font-size:24px;line-height:1.2}
+.tag{color:var(--muted);font-size:14px;margin-top:4px}
+.hours{display:inline-block;margin-top:10px;font-size:12px;color:#111;background:#e5e7eb;border-radius:999px;padding:4px 10px}
+section{padding:18px}
+h2{font-size:15px;color:var(--muted);font-weight:600;margin-bottom:10px;letter-spacing:.3px}
+h2 b{color:var(--acc);margin-right:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 12px;cursor:pointer;user-select:none;transition:.15s}
+.opt .p{color:var(--acc);font-weight:700;margin-top:4px;font-size:14px}
+.opt.on{border-color:var(--acc);background:var(--sel)}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center;cursor:pointer;min-width:64px}
+.chip small{display:block;color:var(--muted);font-size:11px}
+.chip.on{border-color:var(--acc);background:var(--sel)}
+.chip.off{opacity:.3;pointer-events:none}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slots .chip{min-width:0;padding:10px 0;font-size:14px}
+input{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font-size:15px;margin-bottom:10px}
+input:focus{outline:none;border-color:var(--acc)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--barbg);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.sum{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.sum b{color:var(--text);font-size:16px}
+button{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;background:var(--wa);color:#05290f;cursor:pointer}
+button:disabled{background:#2b3a30;color:#6b7f71}
+.empty{color:var(--muted);font-size:13px}
+footer{text-align:center;color:#4b5563;font-size:11px;padding:8px}
+footer a{color:#6b7280;text-decoration:underline}
+header{position:relative}
+#themeBtn,.themeBtnAbs{position:absolute;top:12px;right:14px;width:42px;height:42px;border-radius:12px;background:var(--card);color:var(--muted);border:1.5px solid var(--line);font-size:19px;cursor:pointer;z-index:61}
+body.light{--bg:#f4f5f7;--card:#ffffff;--line:#dfe3ea;--text:#16181d;--muted:#5f6773;--hdr1:#ffffff;--hdr2:#eef0f4;--sel:#fff2c7;--barbg:#fffffff2}
+body.light button:disabled{background:#e5e7eb;color:#9aa1ab}
+</style>
+
+<style id="setupcss">
+#setup{display:none}
+body.setupmode>header,body.setupmode>section,body.setupmode>footer,body.setupmode>.bar{display:none}
+body.setupmode{padding:0}
+body.setupmode #setup{display:block}
+.sw{max-width:1100px;margin:0 auto;padding:22px 16px 60px;display:grid;grid-template-columns:1fr;gap:22px}
+@media(min-width:900px){.sw{grid-template-columns:1fr 380px}.pv{position:sticky;top:20px}}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sh .logo{margin:0;width:40px;height:40px;font-size:20px}
+.sh h1{font-size:20px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.box h3{font-size:14px;margin-bottom:12px;color:var(--acc)}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font-size:15px;margin-bottom:10px}
+.box input{background:var(--bg)}
+.li{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:start}
+.li.b{grid-template-columns:1fr 40px}
+.x{background:#2a1416;color:#f87171;border-radius:12px;padding:12px 0;font-size:15px;width:100%}
+.add{background:transparent;border:1.5px dashed var(--line);color:var(--muted);font-size:14px;padding:11px}
+.hint{font-size:12px;color:var(--muted);margin-top:-4px;margin-bottom:10px}
+.err{color:#f87171}
+.pv h3{font-size:13px;color:var(--muted);margin-bottom:8px}
+.phone{border:10px solid #000;border-radius:36px;overflow:hidden;height:640px;background:#000;box-shadow:0 20px 60px #0008}
+.phone iframe{width:100%;height:100%;border:0;background:var(--bg)}
+.dl{margin-top:12px}
+.ok{font-size:12px;color:var(--wa);margin-top:8px;min-height:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo"></div>
+  <h1 id="name"></h1>
+  <div class="tag" id="tag"></div>
+  <div class="hours" id="hours"></div>
+<button id="themeBtn" class="themeBtn" title="Theme">☀️</button>
+</header>
+
+<section><h2><b>1</b>Service chuno</h2><div class="grid" id="services"></div></section>
+<section><h2><b>2</b>Barber</h2><div class="row" id="barbers"></div></section>
+<section><h2><b>3</b>Din</h2><div class="row" id="days"></div></section>
+<section><h2><b>4</b>Time</h2><div class="slots" id="slots"></div></section>
+<section><h2><b>5</b>Aapka naam</h2><input id="cust" placeholder="Jaise: Aman" maxlength="40"></section>
+<section><h2><b>6</b>Phone number</h2><input id="phone" inputmode="numeric" placeholder="10 digit number" maxlength="10"></section>
+<footer>Add to Home Screen karo, app ki tarah khulega · <a href="dashboard.html">Owner panel</a></footer>
+
+
+
+
+<div id="setup">
+ <div class="sw">
+  <div>
+   <div class="sh"><div class="logo">✂</div><h1>Salon App Setup</h1></div>
+   <div class="sub">Details bharo, right side pe live dekho, phir app download karo. Coding ki zaroorat nahi. Ye setup file sirf aapke paas rehti hai, isko upload mat karna.</div>
+   <div class="box"><h3>Pehle se app bani hai?</h3><label>Apni purani index.html chuno, saari details yahan aa jayengi</label><input type="file" id="f_imp" accept=".html,text/html"><div class="hint" id="f_imp_h"></div></div>
+   <div class="box"><h3>Salon</h3>
+     <label>Salon ka naam</label><input id="f_name">
+     <label>Tagline / area</label><input id="f_tag">
+     <label>WhatsApp number (91 ke saath)</label><input id="f_wa" inputmode="numeric" placeholder="919876500000">
+     <div class="hint" id="f_wa_h">12 digits, jaise 91 + 10 digit number. Space ya + mat lagao.</div>
+     <label>Sync link (Fo diya hua, /exec me khatam hota hai)</label><input id="f_sync" placeholder="https://script.google.com/.../exec">
+     <label>Salon ka chhota naam (chhote letters, jaise rahul)</label><input id="f_sid" placeholder="rahul" style="text-transform:lowercase">
+   </div>
+   <div class="box"><h3>Timing</h3>
+     <div class="two"><div><label>Khulne ka time</label><input id="f_open" type="time"></div><div><label>Band hone ka time</label><input id="f_close" type="time"></div></div>
+     <div class="two"><div><label>Slot (minutes)</label><select id="f_slot"><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select></div>
+     <div><label>Chhutti ka din</label><select id="f_closed"><option value="">Koi nahi</option><option>Sunday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div></div>
+   </div>
+   <div class="box"><h3>Services aur rate</h3><div id="f_sv"></div><button class="add" id="add_sv">+ Service add karo</button></div>
+   <div class="box"><h3>Barbers</h3><div id="f_bb"></div><button class="add" id="add_bb">+ Barber add karo</button></div>
+  </div>
+  <div class="pv">
+   <h3>Live preview</h3>
+   <div class="phone"><iframe id="pv" title="preview"></iframe></div>
+   <button class="dl" id="dl">Download my app</button>
+   <div class="ok" id="ok"></div>
+  </div>
+ </div>
+</div>
+
+<div id="done" style="display:none;position:fixed;inset:0;background:rgba(15,17,21,.96);z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+  <div style="font-size:44px">✅</div>
+  <h1 style="font-size:22px;margin:10px 0 4px">Booking ho gayi!</h1>
+  <div style="color:var(--muted);font-size:14px">Salon ko bata diya gaya. Ye apna ID sambhal ke rakho:</div>
+  <div id="done_id" style="font-size:26px;font-weight:800;color:var(--acc);margin:10px 0;letter-spacing:1px"></div>
+  <div id="done_sum" style="color:var(--muted);font-size:13px;margin-bottom:16px"></div>
+  <button id="done_wa" style="max-width:320px;margin-bottom:10px">WhatsApp pe bhi bhejo</button>
+  <button id="done_new" style="background:var(--card);color:var(--text);max-width:320px">Nayi booking</button>
+</div>
+
+<div class="bar">
+  <div class="sum"><span id="sumtxt">Service chuno</span><b id="total">₹0</b></div>
+  <button id="book" disabled>Book karo</button>
+</div>
+
+<script>
+const __SRC='<!doctype html>\n'+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id);
+const S={services:new Set(),barber:"Koi bhi",day:null,time:null};
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const SBKEY="sb_bookings";
+const PREFIX=(CONFIG.salonName.replace(/[^A-Za-z ]/g,"").trim().split(/\s+/).map(w=>w[0]||"").join("").slice(0,3)||"SBK").toUpperCase();
+const toMin=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const fmt=m=>{let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0"),ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+mm+" "+ap};
+
+document.title=CONFIG.salonName+" · Booking";
+$("logo").textContent=CONFIG.salonName.trim()[0]||"S";
+$("name").textContent=CONFIG.salonName;
+$("tag").textContent=CONFIG.tagline;
+$("hours").textContent=fmt(toMin(CONFIG.openTime))+" – "+fmt(toMin(CONFIG.closeTime))+(CONFIG.closedDay?" · "+CONFIG.closedDay+" band":"");
+
+CONFIG.services.forEach((s,i)=>{const d=document.createElement("div");d.className="opt";d.innerHTML=`<div>${s.name}</div><div class="p">₹${s.price}</div>`;d.onclick=()=>{S.services.has(i)?S.services.delete(i):S.services.add(i);d.classList.toggle("on");update()};$("services").appendChild(d)});
+
+["Koi bhi",...CONFIG.barbers].forEach(b=>{const d=document.createElement("div");d.className="chip"+(b===S.barber?" on":"");d.textContent=b;d.onclick=()=>{S.barber=b;[...$("barbers").children].forEach(c=>c.classList.remove("on"));d.classList.add("on");update()};$("barbers").appendChild(d)});
+
+const today=new Date();today.setHours(0,0,0,0);
+for(let i=0;i<7;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const closed=DAYS[dt.getDay()]===CONFIG.closedDay;
+  const d=document.createElement("div");d.className="chip"+(closed?" off":"");
+  d.innerHTML=`<small>${i===0?"Aaj":i===1?"Kal":DAYS[dt.getDay()].slice(0,3)}</small>${dt.getDate()} ${dt.toLocaleString("en-IN",{month:"short"})}`;
+  d.onclick=()=>{S.day=dt;S.time=null;[...$("days").children].forEach(c=>c.classList.remove("on"));d.classList.add("on");renderSlots();update()};
+  $("days").appendChild(d);
+  if(!S.day&&!closed){S.day=dt;d.classList.add("on")}}
+
+function renderSlots(){const box=$("slots");box.innerHTML="";if(!S.day)return;
+  const now=new Date(),isToday=S.day.getTime()===today.getTime(),nowMin=now.getHours()*60+now.getMinutes()+15;let n=0;
+  for(let m=toMin(CONFIG.openTime);m+CONFIG.slotMinutes<=toMin(CONFIG.closeTime);m+=CONFIG.slotMinutes){
+    if(isToday&&m<nowMin)continue;n++;
+    const d=document.createElement("div");d.className="chip";d.textContent=fmt(m);
+    d.onclick=()=>{S.time=fmt(m);[...box.children].forEach(c=>c.classList.remove("on"));d.classList.add("on");update()};box.appendChild(d)}
+  if(!n)box.innerHTML='<div class="empty">Aaj ke slots khatam. Kal chuno.</div>'}
+renderSlots();
+
+$("phone").oninput=()=>{$("phone").value=$("phone").value.replace(/\D/g,"").slice(0,10);update()};
+
+try{const past=JSON.parse(localStorage.getItem(SBKEY)||"[]").pop();
+if(past){if(past.name)$("cust").value=past.name;if(past.phone)$("phone").value=String(past.phone).slice(-10)}}catch(e){}
+
+function update(){const sv=[...S.services].map(i=>CONFIG.services[i]);const total=sv.reduce((a,s)=>a+s.price,0);
+  const phoneOk=/^\d{10}$/.test($("phone").value.trim());
+  $("total").textContent="₹"+total;
+  $("sumtxt").textContent=sv.length?(sv.map(s=>s.name).join(", ")+(S.time?" · "+S.time:"")):"Service chuno";
+  $("book").disabled=!(sv.length&&S.day&&S.time&&$("cust").value.trim()&&phoneOk)}
+
+$("book").onclick=()=>{const sv=[...S.services].map(i=>CONFIG.services[i]);const total=sv.reduce((a,s)=>a+s.price,0);
+  const day=S.day.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
+  const iso=S.day.getFullYear()+"-"+String(S.day.getMonth()+1).padStart(2,"0")+"-"+String(S.day.getDate()).padStart(2,"0");
+  const bid=PREFIX+"-"+String(1000+Math.floor(Math.random()*9000));
+  const msg=`Namaste! Booking request:\n\nBooking ID: ${bid}\nNaam: ${$("cust").value.trim()}\nPhone: ${$("phone").value.trim()}\nService: ${sv.map(s=>s.name).join(", ")}\nBarber: ${S.barber}\nDin: ${day}\nDate: ${iso}\nTime: ${S.time}\nTotal: ₹${total}\n\nPlease confirm karein.`;
+  try{const list=JSON.parse(localStorage.getItem(SBKEY)||"[]");
+    list.push({id:bid,name:$("cust").value.trim(),phone:$("phone").value.trim(),services:sv.map(s=>s.name),barber:S.barber,date:iso,time:S.time,total:total,status:"new",source:"app",created:Date.now()});
+    localStorage.setItem(SBKEY,JSON.stringify(list))}catch(e){}
+  const b={id:bid,name:$("cust").value.trim(),phone:$("phone").value.trim(),services:sv.map(s=>s.name),barber:S.barber,date:iso,time:S.time,total:total,status:"new",source:"app",created:Date.now()};
+  try{const list=JSON.parse(localStorage.getItem(SBKEY)||"[]");list.push(b);localStorage.setItem(SBKEY,JSON.stringify(list))}catch(e){}
+  syncSend(b,msg);
+  showDone(b,msg)};
+
+function syncSend(b,msg){
+  if(!CONFIG.syncUrl||window.self!==window.top)return;
+  try{fetch(CONFIG.syncUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({action:"add",salon:CONFIG.salonId},b))}).catch(()=>{})}catch(e){}}
+
+function showDone(b,msg){
+  const d=$("done");
+  $("done_id").textContent=b.id;
+  $("done_sum").textContent=b.services.join(", ")+" · "+b.date+" · "+b.time+" ¹"+b.total;
+  $("done_wa").onclick=()=>{location.href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg)};
+  $("done_new").onclick=()=>{d.style.display="none";S.services.clear();document.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));update()};
+  d.style.display="flex"};
+update();
+
+
+
+// SETUP-START
+{
+  document.body.classList.add('setupmode');
+  const C=JSON.parse(JSON.stringify(CONFIG));
+  const bind=(id,key)=>{$(id).value=C[key];$(id).oninput=()=>{C[key]=$(id).value;refresh()}};
+  bind('f_name','salonName');bind('f_tag','tagline');bind('f_wa','whatsapp');bind('f_open','openTime');bind('f_close','closeTime');bind('f_closed','closedDay');bind('f_sync','syncUrl');bind('f_sid','salonId');
+  $('f_slot').value=String(C.slotMinutes);$('f_slot').onchange=()=>{C.slotMinutes=+$('f_slot').value;refresh()};
+  const esc=v=>String(v).replace(/"/g,'&quot;');
+  function drawSv(){$('f_sv').innerHTML='';C.services.forEach((s,i)=>{const r=document.createElement('div');r.className='li';
+    r.innerHTML=`<input value="${esc(s.name)}" placeholder="Service"><input value="${s.price}" inputmode="numeric" placeholder="₹"><button class="x">✕</button>`;
+    const [n,p,x]=r.children;n.oninput=()=>{s.name=n.value;refresh()};p.oninput=()=>{s.price=+p.value.replace(/\D/g,'')||0;refresh()};x.onclick=()=>{C.services.splice(i,1);drawSv();refresh()};$('f_sv').appendChild(r)})}
+  function drawBb(){$('f_bb').innerHTML='';C.barbers.forEach((b,i)=>{const r=document.createElement('div');r.className='li b';
+    r.innerHTML=`<input value="${esc(b)}" placeholder="Naam"><button class="x">✕</button>`;
+    const [n,x]=r.children;n.oninput=()=>{C.barbers[i]=n.value;refresh()};x.onclick=()=>{C.barbers.splice(i,1);drawBb();refresh()};$('f_bb').appendChild(r)})}
+  $('add_sv').onclick=()=>{C.services.push({name:'',price:0});drawSv()};
+  $('add_bb').onclick=()=>{C.barbers.push('');drawBb()};
+  drawSv();drawBb();
+  $('f_imp').onchange=async()=>{const f=$('f_imp').files[0];if(!f)return;const txt=await f.text();
+    const m=txt.match(/const CONFIG = (\{[\s\S]*?\n\});/);let o=null;
+    if(m){try{o=JSON.parse(m[1])}catch(e){try{o=Function('"use strict";return ('+m[1]+')')()}catch(e2){}}}
+    if(!o||!Array.isArray(o.services)){$('f_imp_h').className='hint err';$('f_imp_h').textContent='Ye file salon app ki nahi lag rahi.';return}
+    Object.assign(C,o);['f_name','f_tag','f_wa','f_open','f_close','f_closed','f_sync','f_sid'].forEach((id,k)=>{$(id).value=C[['salonName','tagline','whatsapp','openTime','closeTime','closedDay','syncUrl','salonId'][k]]||''});
+    $('f_slot').value=String(C.slotMinutes);drawSv();drawBb();refresh();
+    $('f_imp_h').className='hint';$('f_imp_h').textContent='Purani details aa gayi. Badlo aur phir se download karo.'};
+  const build=()=>{const clean={...C,services:C.services.filter(s=>s.name.trim()),barbers:C.barbers.filter(b=>b.trim())};
+    const d=new DOMParser().parseFromString(__SRC,'text/html');
+    ['setup','setupcss'].forEach(id=>{const e=d.getElementById(id);if(e)e.remove()});
+    d.body.removeAttribute('class');
+    const A='// SETUP'+'-START',B='// SETUP'+'-END';
+    d.querySelectorAll('script').forEach(sc=>{let t=sc.textContent;
+      const i=t.indexOf(A),j=t.indexOf(B);if(i>-1&&j>i)t=t.slice(0,i)+t.slice(j+B.length);
+      t=t.replace(/const CONFIG = \{[\s\S]*?\n\};/,'const CONFIG = '+JSON.stringify(clean,null,2)+';');sc.textContent=t});
+    return '<!doctype html>\n'+d.documentElement.outerHTML};
+  let t;function refresh(){clearTimeout(t);t=setTimeout(()=>{$('pv').srcdoc=build()},250);
+    const ok=/^91\d{10}$/.test(C.whatsapp);$('f_wa_h').className='hint'+(ok?'':' err');$('dl').disabled=!ok||!C.salonName.trim()||!/^(https:\/\/script\.google\.com)/.test(C.syncUrl||'')||!/^[a-z0-9-]{2,30}$/.test(C.salonId||'')}
+  $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build()],{type:'text/html'}));a.download='index.html';a.click();
+    $('ok').textContent='Download ho gaya. Ye index.html aur dashboard.html Fo ko bhejo, wo live kar dega.'};
+  refresh();
+}
+// SETUP-END
+</script><script>
+function applyTheme(t){document.body.classList.toggle("light",t==="light");document.querySelectorAll(".themeBtn").forEach(function(b){b.textContent=t==="light"?"\ud83c\udf19":"\u2600\ufe0f"});try{localStorage.setItem("theme",t)}catch(e){}}
+(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(!t)t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";applyTheme(t)})();
+document.addEventListener("click",function(e){var b=e.target.closest(".themeBtn");if(!b)return;applyTheme(document.body.classList.contains("light")?"dark":"light")});
+</script>
+</body></html>
