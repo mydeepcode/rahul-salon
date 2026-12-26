@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Salon Dashboard</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262a33;--text:#f3f4f6;--muted:#9ca3af;--acc:#f5b301;--wa:#25d366}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(160deg,#1f2430,#0f1115);position:sticky;top:0;z-index:9}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--acc);color:#111;display:grid;place-items:center;font-size:20px;font-weight:800}
+h1{font-size:17px}
+.tag{color:var(--muted);font-size:12px}
+.mini{margin-left:auto;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer}
+nav{display:flex;gap:6px;padding:10px 12px 2px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;cursor:pointer}
+.tab.on{border-color:var(--acc);color:var(--acc);background:#2a2410}
+main{padding:12px 14px 70px;max-width:720px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:22px;color:var(--acc)}
+.kpi span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.card h3{font-size:13px;color:var(--muted);margin-bottom:10px;letter-spacing:.3px}
+.bk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;background:var(--bg)}
+.bk .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nm{font-weight:700;font-size:14px}
+.meta{color:var(--muted);font-size:12px;margin-top:2px;line-height:1.5}
+.st{padding:3px 10px;border-radius:999px;font-size:11px;border:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.st.new{color:#fbbf24}
+.st.confirm{color:#38bdf8;border-color:#155e75}
+.st.done{color:#4ade80;border-color:#14532d}
+.st.cancel{color:#f87171;border-color:#7f1d1d;text-decoration:line-through}
+.cx{color:#f87171;cursor:pointer;font-size:15px;padding:2px 6px}
+.wal{color:var(--wa);text-decoration:none;font-size:12px}
+input,select,textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font-size:14px;margin-bottom:8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+textarea{min-height:110px;resize:vertical}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;font-size:14px;font-weight:700;background:var(--acc);color:#111;cursor:pointer;margin-bottom:8px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--text);font-weight:600}
+.btn.red{background:#2a1416;color:#f87171}
+.btn.wa{background:var(--wa);color:#05290f}
+.tag2{display:inline-block;background:#2a2410;color:var(--acc);border-radius:999px;padding:2px 8px;font-size:11px;margin:2px 4px 2px 0}
+.src{color:#64748b;border:1px solid var(--line)}
+canvas{width:100%;height:190px;display:block}
+.hrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:7px}
+.hrow .lb{width:92px;flex:0 0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .fill{height:10px;border-radius:999px;background:var(--acc)}
+.hrow .v{margin-left:auto;flex:0 0 auto;color:var(--text)}
+.filters{display:flex;gap:6px;margin-bottom:10px}
+.f{padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);font-size:12px;color:var(--muted);cursor:pointer;background:var(--card)}
+.f.on{border-color:var(--acc);color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#1f2937;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;z-index:60;display:none}
+#lock{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50}
+.lk{text-align:center;width:270px}
+.lk .logo{width:56px;height:56px;font-size:26px;margin:0 auto 12px}
+.lk h2{font-size:18px;margin-bottom:14px}
+.lk .hint{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5}
+#pin{text-align:center;font-size:22px;letter-spacing:8px}
+h4{font-size:12px;color:var(--muted);margin:10px 0 8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gcell{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;color:var(--muted)}
+.gcell b{display:block;color:var(--text);font-size:14px}
+.gcell.hot{border-color:var(--acc)}
+.gcell.hot b{color:var(--acc)}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="lk">
+    <div class="logo">✂</div>
+    <h2>Owner Panel</h2>
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN" maxlength="6">
+    <button class="btn" id="unlock">Unlock</button>
+    <div class="hint">Default PIN 1234<br>Settings me badal sakte ho</div>
+  </div>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="logo">✂</div>
+  <div><h1 id="salonH">Salon</h1><div class="tag">Owner dashboard</div></div>
+  <span id="syncb" style="display:none;font-size:11px;padding:4px 10px;border-radius:999px"></span>
+  <button class="mini" id="lockBtn">Lock</button>
+</header>
+<nav>
+  <button class="tab on" data-t="today">Aaj</button>
+  <button class="tab" data-t="book">Bookings</button>
+  <button class="tab" data-t="cust">Customers</button>
+  <button class="tab" data-t="rep">Reports</button>
+  <button class="tab" data-t="set">Settings</button>
+</nav>
+<main>
+  <section id="t-today"></section>
+  <section id="t-book" hidden></section>
+  <section id="t-cust" hidden></section>
+  <section id="t-rep" hidden></section>
+  <section id="t-set" hidden></section>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const BKEY="sb_bookings",PKEY="sb_pin",CKEY="sb_cfg";
+const APPCFG={"salonId":"rahul","syncUrl":"https://script.google.com/macros/s/AKfycbyTnmFvffVYvBHRkKlbzxS2CLtNnQDFTGyUL808tvDfo9H1YjWy6avTe3zDH7lJSaPHqw/exec"};
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAYN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const loadB=()=>{try{return JSON.parse(localStorage.getItem(BKEY)||"[]")}catch(e){return[]}};
+const saveB=l=>localStorage.setItem(BKEY,JSON.stringify(l));
+let cfg={};try{cfg=JSON.parse(localStorage.getItem(CKEY)||"{}")}catch(e){}
+
+function normDate(v){v=String(v||"").trim();const m=v.match(/^(\d{4}-\d{2}-\d{2})/);if(m)return m[1];const d=new Date(v);return isNaN(d)?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function normTime(v){v=String(v||"").trim();
+  if(/^1899-/.test(v)){const d=new Date(v);if(!isNaN(d)){let h=d.getUTCHours(),m=d.getUTCMinutes();h=(h+6)%24;const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap}}
+  const mm=v.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);if(mm)return mm[1]+":"+mm[2]+" "+mm[3].toUpperCase();
+  const h24=v.match(/^(\d{1,2}):(\d{2})$/);if(h24){let h=+h24[1];const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+h24[2]+" "+ap}
+  return v}
+function pushAct(o){if(!APPCFG.syncUrl)return;try{fetch(APPCFG.syncUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({salon:APPCFG.salonId},o))}).catch(()=>{})}catch(e){}}
+function syncBadge(txt,ok){const e=$("syncb");if(!e)return;e.textContent=txt;e.style.display="inline-block";e.style.background=ok?"#12331f":"#3a1a12";e.style.color=ok?"#7ee2a8":"#ff9d8a"}
+function syncNow(){
+  if(!APPCFG.syncUrl)return;
+  syncBadge("Sync ho raha hai...",true);
+  fetch(APPCFG.syncUrl+"?salon="+encodeURIComponent(APPCFG.salonId)).then(r=>r.json()).then(j=>{
+    if(!j||!j.ok)throw 0;
+    const srv=(j.bookings||[]);
+    const l=loadB(),by={};l.forEach(b=>by[String(b.id)]=b);
+    let added=0;
+    srv.forEach(r=>{if(!by[String(r.id)]){l.push({id:r.id,name:r.name,phone:r.phone,services:Array.isArray(r.services)?r.services:String(r.services).split(",").map(x=>x.trim()).filter(Boolean),barber:r.barber,date:normDate(r.date),time:normTime(r.time),total:r.total||0,status:r.status||"new",source:r.source||"app",created:r.created||Date.now()});added++}});
+    if(added)saveB(l);
+    srvIds={};srv.forEach(r=>srvIds[String(r.id)]=1);
+    l.filter(b=>!srvIds[String(b.id)]).forEach(b=>pushAct({action:"add",...b}));
+    saveB(l);render();
+    syncBadge("Auto-sync chalu \u00b7 "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}),true);
+  }).catch(()=>syncBadge("Sync nahi hua, thodi der me phir",false))}
+let srvIds={};
+setInterval(syncNow,60000);
+let curTab="today",curFilter="today";
+
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const now=new Date();const TODAY=iso(now);
+const dshort=s=>{const p=s.split("-");return p[2]+" "+MON[+p[1]-1]};
+const toMin=t=>{const m=String(t).match(/(\d+):(\d+)\s*(AM|PM)/i);if(!m)return 0;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2200)}
+function dl(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
+
+/* ---------- status helpers ---------- */
+const CYCLE=["new","confirm","done"];
+const stLabel=s=>({new:"New",confirm:"Confirm",done:"Done",cancel:"Cancel"}[s]||s);
+function setStatus(id,st){const l=loadB();const b=l.find(x=>x.id===id);if(b){b.status=st;saveB(l);render();pushAct({action:"status",id:b.id,status:st})}}
+function cycleStatus(id){const l=loadB();const b=l.find(x=>x.id===id);if(!b)return;const i=CYCLE.indexOf(b.status);b.status=CYCLE[(i+1)%3]||"new";saveB(l);render();pushAct({action:"status",id:b.id,status:b.status})}
+function delBooking(id){if(!confirm("Ye booking delete karni hai?"))return;saveB(loadB().filter(b=>b.id!==id));render();pushAct({action:"del",id:id})}
+
+/* ---------- WhatsApp message importer ---------- */
+function parseMsg(t){
+  const g=k=>{const m=t.match(new RegExp(k+"[::]\\s*(.+)","i"));return m?m[1].trim():""};
+  let date=g("Date");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+    const dm=g("Din").match(/(\d{1,2})\s+([A-Za-z]{3,})/);
+    if(dm){const mi=MON.findIndex(m=>dm[2].toLowerCase().startsWith(m.toLowerCase()));
+      const y=now.getFullYear();
+      date=y+"-"+String(mi+1).padStart(2,"0")+"-"+String(dm[1]).padStart(2,"0")}
+  }
+  const name=g("Naam"),time=g("Time"),total=parseInt((g("Total")||"").replace(/\D/g,""),10)||0;
+  const services=(g("Service")||"").split(",").map(s=>s.trim()).filter(Boolean);
+  if(!name||!date||!time)return null;
+  return{id:g("Booking ID")||("MAN-"+String(Date.now()).slice(-4)),name,phone:g("Phone").replace(/\D/g,""),services,barber:g("Barber")||"Koi bhi",date,time,total,status:"new",source:"wa",created:Date.now()}
+}
+
+/* ---------- render: TODAY ---------- */
+function renderToday(){
+  const l=loadB();
+  const tdy=l.filter(b=>b.date===TODAY&&b.status!=="cancel").sort((a,b)=>toMin(a.time)-toMin(b.time));
+  const rev=a=>a.reduce((s,b)=>s+(+b.total||0),0);
+  const monthRev=rev(l.filter(b=>b.date.slice(0,7)===TODAY.slice(0,7)&&b.status!=="cancel"));
+  const custs=new Set(l.filter(b=>b.status!=="cancel").map(b=>(b.phone||b.name||"").toLowerCase()));
+  let h=`<div class="kpis">
+   <div class="kpi"><b>${tdy.length}</b><span>Aaj ke bookings</span></div>
+   <div class="kpi"><b>₹${rev(tdy)}</b><span>Aaj expected</span></div>
+   <div class="kpi"><b>₹${monthRev}</b><span>Is mahine revenue</span></div>
+   <div class="kpi"><b>${custs.size}</b><span>Total customers</span></div></div>`;
+  h+=`<div class="card"><h3>Aaj ka schedule · ${dshort(TODAY)} ${DAYN[now.getDay()]}</h3>`;
+  if(!tdy.length)h+='<div class="empty">Aaj koi booking nahi. WhatsApp se aayi message Bookings tab me paste karo, ya manually add karo.</div>';
+  tdy.forEach(b=>h+=row(b));
+  h+="</div>";
+  $("t-today").innerHTML=h;
+}
+
+function row(b){
+  return `<div class="bk"><div class="r1">
+    <div><span class="nm">${esc(b.time)}</span> · <span class="nm">${esc(b.name)}</span></div>
+    <div><button class="st ${b.status}" onclick="cycleStatus('${esc(b.id)}')">${stLabel(b.status)}</button><span class="cx" onclick="delBooking('${esc(b.id)}')">✕</span></div></div>
+    <div class="meta">${esc((b.services||[]).join(", "))||"—"} · ${esc(b.barber||"")} · ₹${+b.total||0}${b.phone?` · <a class="wal" href="https://wa.me/91${esc(b.phone)}">WhatsApp</a>`:""} · <span class="tag2 src">${esc(b.source||"")}</span></div></div>`;
+}
+
+/* ---------- render: BOOKINGS ---------- */
+function renderBook(){
+  const l=loadB();
+  let list=l.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||toMin(a.time)-toMin(b.time));
+  if(curFilter==="today")list=list.filter(b=>b.date===TODAY);
+  if(curFilter==="up")list=list.filter(b=>b.date>=TODAY&&b.status!=="cancel");
+  let h=`<div class="filters">
+    <button class="f ${curFilter==="today"?"on":""}" onclick="setFilter('today')">Aaj</button>
+    <button class="f ${curFilter==="up"?"on":""}" onclick="setFilter('up')">Aane wale</button>
+    <button class="f ${curFilter==="all"?"on":""}" onclick="setFilter('all')">Sab</button></div>`;
+  h+=`<div class="card"><h3>Bookings (${list.length})</h3><div class="meta" style="margin-bottom:8px">Auto-sync chalu hai, nayi booking khud aa jayegi. <a href="#" onclick="syncNow();return false" style="color:var(--acc)">Refresh</a></div>`;
+  if(!list.length)h+='<div class="empty">Koi booking nahi.</div>';
+  list.forEach(b=>h+=row(b));
+  h+=`</div>
+  <div class="card"><h3>WhatsApp se import</h3>
+   <div class="meta" style="margin-bottom:8px">Customer ka bheja message yahan paste karo. Naam, service, din, time sab apne aap bhar jayega.</div>
+   <textarea id="imp" placeholder="Booking ID: RHS-1234&#10;Naam: Aman&#10;Service: Haircut, Beard trim..."></textarea>
+   <button class="btn" onclick="doImport()">Import karo</button></div>
+  <div class="card"><h3>Manual booking (walk-in)</h3>
+   <div class="two"><input id="m_name" placeholder="Naam"><input id="m_phone" inputmode="numeric" placeholder="Phone (optional)"></div>
+   <div class="two"><input id="m_date" type="date" value="${TODAY}"><input id="m_time" type="time"></div>
+   <div class="two"><input id="m_sv" placeholder="Services (comma se)"><input id="m_barber" placeholder="Barber"></div>
+   <input id="m_total" inputmode="numeric" placeholder="Total ₹">
+   <button class="btn" onclick="addManual()">Add karo</button></div>`;
+  $("t-book").innerHTML=h;
+}
+function setFilter(f){curFilter=f;renderBook()}
+function doImport(){const t=$("imp").value.trim();if(!t)return toast("Pehle message paste karo");
+  const parts=t.split(/\n\s*\n/);let added=0;
+  [t,...parts].some((chunk,i)=>{if(i>0&&added)return true;const b=parseMsg(chunk);if(!b)return false;
+    const l=loadB();if(b.id&&l.some(x=>x.id===b.id))return false;l.push(b);saveB(l);added++;return true});
+  toast(added?"Booking import ho gayi":"Message samajh nahi aaya. Naam/Time/Date check karo.");$("imp").value="";render();if(added)syncNow()}
+function addManual(){const name=$("m_name").value.trim();const d=$("m_date").value||TODAY;
+  let time=$("m_time").value;if(!name||!time)return toast("Naam aur time zaroori hai");
+  let h=+time.split(":")[0],mm=time.split(":")[1],ap=h>=12?"PM":"AM";h=h%12||12;time=h+":"+mm+" "+ap;
+  const l=loadB();
+  l.push({id:"MAN-"+String(Date.now()).slice(-4),name,phone:$("m_phone").value.replace(/\D/g,""),services:$("m_sv").value.split(",").map(s=>s.trim()).filter(Boolean),barber:$("m_barber").value.trim()||"Koi bhi",date:d,time,total:+$("m_total").value||0,status:"done",source:"manual",created:Date.now()});
+  saveB(l);toast("Walk-in add ho gaya");render();pushAct({action:"add",...l[l.length-1]})}
+
+/* ---------- render: CUSTOMERS ---------- */
+function renderCust(){
+  const l=loadB().filter(b=>b.status!=="cancel");
+  const map={};
+  l.forEach(b=>{const k=(b.phone||b.name||"").toLowerCase();if(!k)return;
+    const c=map[k]||(map[k]={name:b.name||"—",phone:b.phone||"",visits:0,spent:0,last:""});
+    c.visits++;c.spent+=+b.total||0;if(b.date>c.last)c.last=b.date;if(b.name)c.name=b.name});
+  const list=Object.values(map).sort((a,b)=>b.visits-a.visits||b.spent-a.spent);
+  let h=`<div class="card"><h3>Customers (${list.length})</h3>`;
+  if(!list.length)h+='<div class="empty">Abhi koi customer nahi.</div>';
+  list.forEach(c=>{h+=`<div class="bk"><div class="r1"><div><span class="nm">${esc(c.name)}</span></div>
+   <a class="wal" href="https://wa.me/91${esc(c.phone)}">${c.phone?"WhatsApp":""}</a></div>
+   <div class="meta">${c.visits} visit${c.visits>1?"s":""} · ₹${c.spent} total · last: ${c.last?dshort(c.last):"—"}</div></div>`});
+  h+="</div>";
+  $("t-cust").innerHTML=h;
+}
+
+/* ---------- render: REPORTS ---------- */
+function renderRep(){
+  const l=loadB().filter(b=>b.status!=="cancel");
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);days.push(iso(d))}
+  const cnt=days.map(d=>l.filter(b=>b.date===d).length);
+  const rev=days.map(d=>l.filter(b=>b.date===d).reduce((s,b)=>s+(+b.total||0),0));
+  let h=`<div class="card"><h3>Pichle 7 din · bookings aur revenue</h3><canvas id="chart"></canvas>
+   <div class="hrow"><span class="lb" style="width:auto">▬ bookings &nbsp; ▬</span><span style="color:#4ade80">▬ revenue</span></div></div>`;
+  // top services
+  const sv={};l.forEach(b=>(b.services||[]).forEach(s=>{sv[s]=(sv[s]||0)+1}));
+  const svl=Object.entries(sv).sort((a,b)=>b[1]-a[1]).slice(0,6);const svm=Math.max(1,...svl.map(x=>x[1]));
+  h+=`<div class="card"><h3>Top services</h3>`;
+  if(!svl.length)h+='<div class="empty">Data nahi.</div>';
+  svl.forEach(([k,v])=>h+=`<div class="hrow"><span class="lb">${esc(k)}</span><span class="fill" style="width:${Math.round(v/svm*100)}%"></span><span class="v">${v}</span></div>`);
+  h+="</div>";
+  // top barbers
+  const bb={};l.forEach(b=>{const k=b.barber||"—";if(k!=="Koi bhi")bb[k]=(bb[k]||0)+1});
+  const bbl=Object.entries(bb).sort((a,b)=>b[1]-a[1]).slice(0,6);const bbm=Math.max(1,...bbl.map(x=>x[1]));
+  h+=`<div class="card"><h3>Barber workload</h3>`;
+  if(!bbl.length)h+='<div class="empty">Data nahi.</div>';
+  bbl.forEach(([k,v])=>h+=`<div class="hrow"><span class="lb">${esc(k)}</span><span class="fill" style="width:${Math.round(v/bbm*100)}%;background:#38bdf8"></span><span class="v">${v}</span></div>`);
+  h+="</div>";
+  // slot occupancy today
+  const slots={};l.filter(b=>b.date===TODAY).forEach(b=>{slots[b.time]=(slots[b.time]||0)+1});
+  const sl=Object.entries(slots).sort((a,b)=>toMin(a[0])-toMin(b[0]));
+  h+=`<div class="card"><h3>Aaj ka slot occupancy</h3>`;
+  if(!sl.length)h+='<div class="empty">Aaj kuch nahi.</div>';
+  else{h+='<div class="grid4">';sl.forEach(([k,v])=>h+=`<div class="gcell${v>=3?" hot":""}"><b>${esc(k)}</b>${v} booking${v>1?"s":""}</div>`);h+="</div>"}
+  h+=`</div><div class="card"><h3>Repeat customers (2+ visits)</h3>`;
+  const map={};l.forEach(b=>{const k=(b.phone||b.name||"").toLowerCase();if(k)map[k]=(map[k]||0)+1});
+  const rep=Object.values(map).filter(v=>v>1).length;
+  h+=`<div class="kpi"><b>${rep}</b><span>aise customers jinhne 2+ baar visit kiya</span></div></div>`;
+  $("t-rep").innerHTML=h;
+  drawChart(days.map(d=>DAYN[new Date(d+"T12:00").getDay()]),cnt,rev);
+}
+function drawChart(labels,cnt,rev){
+  const cv=$("chart");if(!cv)return;const dpr=2;
+  cv.width=cv.offsetWidth*dpr;cv.height=190*dpr;
+  const c=cv.getContext("2d");c.scale(1,1);
+  const W=cv.width,H=cv.height,n=labels.length;
+  const maxC=Math.max(1,...cnt),maxR=Math.max(1,...rev);
+  const base=H-24*dpr,top=12*dpr,usable=base-top,slot=W/n;
+  c.clearRect(0,0,W,H);
+  labels.forEach((lb,i)=>{
+    const x=i*slot+slot*0.5;
+    const hc=cnt[i]/maxC*usable,hr=rev[i]/maxR*usable;
+    c.fillStyle="#f5b301";c.fillRect(x-slot*0.32,base-hc,slot*0.28,Math.max(hc,cnt[i]?3:0));
+    c.fillStyle="#4ade80";c.fillRect(x+slot*0.04,base-hr,slot*0.28,Math.max(hr,rev[i]?3:0));
+    c.fillStyle="#9ca3af";c.font=`${11*dpr}px system-ui`;c.textAlign="center";
+    c.fillText(lb,x,base+14*dpr);
+  });
+}
+
+/* ---------- render: SETTINGS ---------- */
+function renderSet(){
+  const l=loadB();
+  $("t-set").innerHTML=`<div class="card"><h3>Salon name (dashboard header)</h3>
+   <input id="s_name" value="${esc(cfg.salonName||"")}">
+   <button class="btn" onclick="saveName()">Save karo</button></div>
+  <div class="card"><h3>Auto-sync</h3><div class="meta" style="margin-bottom:8px">Bookings Google Sheet me save ho rahi hain aur dashboard me khud aa rahi hain. Kuch paste karne ki zaroorat nahi.</div><button class="btn" onclick="syncNow()">Abhi sync karo</button></div>
+  <div class="card"><h3>PIN badlo</h3>
+   <input id="s_pin" type="password" inputmode="numeric" placeholder="Naya PIN" maxlength="6">
+   <button class="btn" onclick="savePin()">PIN save karo</button></div>
+  <div class="card"><h3>Data backup</h3>
+   <div class="meta" style="margin-bottom:8px">${l.length} bookings saved hain (is phone ke browser me).</div>
+   <button class="btn ghost" onclick="exportCSV()">CSV download (Excel me kholo)</button>
+   <button class="btn ghost" onclick="dl('salon-backup.json',localStorage.getItem('${BKEY}')||'[]','application/json')">Backup download (JSON)</button>
+   <input type="file" id="restFile" accept=".json,application/json" style="padding:8px">
+   <button class="btn ghost" onclick="restore()">Backup wapas lao</button>
+   <button class="btn red" onclick="wipe()">Saara data mitao</button></div>
+  <div class="card"><h3>App ki settings</h3>
+   <div class="meta">Salon ka naam, timing, services, rates aur barbers badalne ke liye <b>setup.html</b> kholo. Wahan naya index.html download hoga, use Cloudflare Pages pe upload kar do.</div></div>`;
+}
+function saveName(){cfg.salonName=$("s_name").value.trim()||"Salon";localStorage.setItem(CKEY,JSON.stringify(cfg));$("salonH").textContent=cfg.salonName;toast("Save ho gaya")}
+function savePin(){const p=$("s_pin").value.trim();if(!/^\d{4,6}$/.test(p))return toast("4 se 6 digit ka PIN do");localStorage.setItem(PKEY,p);toast("PIN badal gaya")}
+function restore(){const f=$("restFile").files[0];if(!f)return toast("File chuno");
+  f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d))throw 0;
+    const l=loadB();d.forEach(b=>{if(!l.some(x=>x.id===b.id))l.push(b)});saveB(l);toast("Restore ho gaya");render()}catch(e){toast("Ye backup file nahi hai")}})}
+function wipe(){if(confirm("Sach me saara data mita do? Wapas nahi aayega.")&&confirm("Pakka? Pehle backup le lo.")){localStorage.removeItem(BKEY);render();toast("Data mit gaya")}}
+
+/* ---------- CSV ---------- */
+function exportCSV(){
+  const rows=[["Booking ID","Naam","Phone","Date","Time","Services","Barber","Total","Status","Source"],
+    ...loadB().map(b=>[b.id,b.name,b.phone,b.date,b.time,(b.services||[]).join(" | "),b.barber,b.total,b.status,b.source])];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  dl("salon-bookings.csv",csv,"text/csv");toast("CSV download ho gayi");
+}
+
+/* ---------- tabs & init ---------- */
+function render(){
+  ({today:renderToday,book:renderBook,cust:renderCust,rep:renderRep,set:renderSet})[curTab]();
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  curTab=b.dataset.t;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  ["today","book","cust","rep","set"].forEach(t=>$("t-"+t).hidden=t!==curTab);
+  render();
+});
+
+$("unlock").onclick=()=>{
+  const p=$("pin").value.trim();
+  if(p===(localStorage.getItem(PKEY)||"1234")){$("lock").style.display="none";$("app").hidden=false;$("salonH").textContent=cfg.salonName||"Salon";render();syncNow()}
+  else{toast("PIN galat hai");$("pin").value=""}};
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click()});
+$("lockBtn").onclick=()=>{$("app").hidden=true;$("lock").style.display="grid";$("pin").value=""};
+</script>
+</body>
+</html>
